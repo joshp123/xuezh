@@ -138,7 +138,6 @@ When completing a ticket, update:
 
 See `specs/test-strategy.md`.
 
-
 ## Git & GitHub discipline (required)
 
 Before starting tickets:
@@ -173,7 +172,6 @@ Non-human commits:
   git push
   ```
 
-
 ## Stop-the-line gates
 
 Some tickets are marked `requires_user_review: true` in YAML frontmatter.
@@ -181,7 +179,6 @@ For those tickets:
 - produce the requested artifact/sample output
 - stop and request user approval
 - do not proceed to dependent tickets until approval is recorded in the ticket notes
-
 
 ## Contract coverage policy (enforced by tests)
 
@@ -227,30 +224,9 @@ Environment knobs (set via plugin `config.env`):
 Config resolution:
 - Default path: `~/.config/xuezh/config.toml` (or `$XDG_CONFIG_HOME/xuezh/config.toml`)
 
-## OpenTofu ownership
-
-- Provider-side xuezh cloud resources belong in `/Users/josh/code/opentofu-infra/services/xuezh`.
-- Current pre-migration source root: `infra/azure/speech`.
-- Runtime service config stays in `/Users/josh/code/nix/nixos-config`; secret values stay in `/Users/josh/code/nix/nix-secrets`.
-
 ## Cram app operating notes
 
 - Local runner: `scripts/run-cram-local.sh`; default URL is `http://127.0.0.1:8765/`.
-- Phone/Tailscale URL on this Mac: `https://josh-mbp.tailb7ad2a.ts.net/xuezh`. The bare root `https://josh-mbp.tailb7ad2a.ts.net/` is not xuezh; it currently proxies another local service on `127.0.0.1:8390`.
-- Persistent URL: `https://chinese.jjpcodes.com`. It is tailnet/private only: DNS points to `mini-server-1` and Caddy rejects non-private/non-tailnet clients.
-- Durable runtime is NixOS-managed from `~/code/nix/nixos-config`: service `xuezh.service`, state dir `/var/lib/xuezh`, Linux service user `xuezh`, ingress in `hosts/nixos/mini-server-1/media-ingress/Caddyfile`.
-- Do not deploy xuezh as a mutable Mac mini launchd checkout. The Mac mini is Josh's Mac/Codex/OpenClaw box, not the durable server host.
-- Push is not deploy. If Josh says "deploy", "ship it", "make it live", or asks whether the phone URL is updated, the required end state is `mini-server-1` serving the new code:
-  1. Run `nix build` here first. If `go.mod`/`go.sum` changed, update `vendorHash` in `flake.nix` (set it to `""`, build, copy the `got:` value). Then push xuezh `main`.
-  2. In `~/code/nix/nixos-config`, set the new commit, the full 40-character hash, in `flake.nix` (`xuezh.url = "github:joshp123/xuezh/<commit>"`) and run `nix flake update xuezh`.
-  3. `nixos-config` builds the web front end itself, in `hosts/nixos/mini-server-1/xuezh.nix`, with a pnpm dependency checksum (`pnpmDeps.hash`). If `web/pnpm-lock.yaml` or this repo's `flake.lock` nixpkgs changed, recompute it the same way, using the `mini-server-1` build command in `hosts/nixos/mini-server-1/AGENTS.md` (Building). `nix run .#build` builds only the Mac and never touches xuezh.
-  4. Build `mini-server-1` that way, commit and push `nixos-config`, deploy as the same AGENTS.md says (Deploying), then verify the public URL.
-- The server builds xuezh and its web front end from this repo's `flake.lock` nixpkgs, not the server's, so they recompile only when this repo changes. Moving that lock here is how Go, Node and library updates reach them. `ffmpeg` and `edge-tts` are the exception: they come from the server's own packages in `nixos-config` (`xuezh.nix`), so they update with the server.
-- Do not say xuezh is deployed until these checks pass from the client side: `curl -skI https://chinese.jjpcodes.com/`, `curl -sk https://chinese.jjpcodes.com/ | rg 'assets/index-.*\.js'`, `curl -skI https://chinese.jjpcodes.com/sw.js`, `curl -skI https://chinese.jjpcodes.com/manifest.webmanifest`, `curl -sk https://chinese.jjpcodes.com/offline/app-shell | rg '/icon.svg'`, and `curl -sk https://chinese.jjpcodes.com/api/cram/overview`. The served asset hash must match the freshly built `web/dist/assets/index-*.js`.
-- Copying production cram DB/audio to the server must preserve the workspace contents under `/var/lib/xuezh`. Verify `cram_items` has 689 HelloChinese and 461 Travel Survival rows after any data move.
-- DNS/cert is handled by `hosts/nixos/mini-server-1/media-ingress/run-media-ingress.sh`; it UPSERTs `chinese.jjpcodes.com` and uses the existing Route53/lego setup. If DNS breaks, verify `dig +short chinese.jjpcodes.com`, `curl -skI https://chinese.jjpcodes.com`, and `journalctl -u media-ingress` on `mini-server-1`.
-- If the phone shows a blank page, check the serving chain before touching UI code: `lsof -nP -iTCP:8765 -sTCP:LISTEN`, `/Applications/Tailscale.app/Contents/MacOS/Tailscale serve status`, `curl -I https://josh-mbp.tailb7ad2a.ts.net/xuezh`, `curl -I https://josh-mbp.tailb7ad2a.ts.net/assets/<current bundle>.js`, `curl -I https://josh-mbp.tailb7ad2a.ts.net/manifest.webmanifest`, `curl -I https://josh-mbp.tailb7ad2a.ts.net/sw.js`, and `curl -I https://josh-mbp.tailb7ad2a.ts.net/offline/app-shell`.
-- Tailscale must route these xuezh paths to the local server: `/xuezh`, `/api`, `/assets`, `/artifacts`, `/offline`, `/manifest.webmanifest`, `/sw.js`, and `/icon.svg`. Missing manifest/service-worker paths break saved iPhone/PWA launches and offline refresh.
 - Canonical content comes from the shared HelloChinese/Pleco text source plus Travel Survival text. Pleco backup content is only for matching score/recency metadata, not for replacing card text.
 - Audio generation is fill-missing by default. Existing voice files are reused when the DB path exists and the file is present. Do not regenerate/replace audio unless Josh explicitly asks; replacement requires `XUEZH_AUDIO_REPLACE=1` / `--replace`.
 - The calibrated default voices/rates are in `scripts/run-cram-local.sh`: Xiaoxiao `-23%`, Xiaoyi `-15%`, Yunxi `-15%`, Yunyang `-25%`.
@@ -286,4 +262,4 @@ Config resolution:
 - Reject the UI if screenshots show wrapped header/footer controls, controls covering text, clipped text, text hidden behind mobile browser chrome, horizontal overflow, unstable prompt position between reveal states, or production and design-system components disagreeing.
 - Do not split Chinese prompt text into one span per character. It breaks copy/paste by inserting line breaks between every Hanzi. Keep sentence text as normal text nodes except the highlighted target span.
 - Sentence pinyin must remain an overlay/detail, not the primary prompt text. For wrapped sentences, verify every pinyin syllable sits above its Hanzi on each line; second-line pinyin must not collide with the next Hanzi row or the blue target highlight.
-- Do grading/session smoke tests in a throwaway workspace, not Josh's real `~/.local/share/xuezh/cram-local` DB. Use `XUEZH_WORKSPACE_DIR=/private/tmp/xuezh-cram-smoke-...` and import with `--audio none`; start the local web server on a spare port and verify start → reveal → incorrect → reload active session → correct → undo. Only use the real DB for read-only UI screenshots unless Josh explicitly asks to mutate it.
+- Do grading/session smoke tests in a throwaway workspace, not the real `~/.local/share/xuezh/cram-local` DB. Use `XUEZH_WORKSPACE_DIR=/private/tmp/xuezh-cram-smoke-...` and import with `--audio none`; start the local web server on a spare port and verify start → reveal → incorrect → reload active session → correct → undo. Only use the real DB for read-only UI screenshots unless Josh explicitly asks to mutate it.
