@@ -243,3 +243,7 @@ See `AGENTS.md`.
 - Authoritative specs: `specs/id-scheme.md`, `specs/events.md`, `specs/artifacts/retention.md`
 - CI-style checks: `./scripts/check.sh`
 - Contract coverage enforcement: `tests/contract/`
+
+---
+
+[For AI agents](https://jjpcodes.com/agents/xuezh/)
