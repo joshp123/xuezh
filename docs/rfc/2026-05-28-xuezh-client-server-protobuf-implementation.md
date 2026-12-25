@@ -23,18 +23,18 @@ xuezh repo:
 
 Nix/OpenClaw evidence:
 
-- `/Users/josh/code/nix/nixos-config/hosts/nixos/mini-server-1/xuezh.nix`
+- `<nixos-config>/hosts/nixos/<server>/xuezh.nix`
   previously ran `xuezh web serve --port 8765` with
   `XUEZH_WORKSPACE_DIR=/var/lib/xuezh`.
-- `/Users/josh/code/nix/nixos-config/hosts/nixos/mini-server-1/media-ingress/Caddyfile`:
+- `/Users/<user>/code/nix/nixos-config/hosts/nixos/example-server/media-ingress/Caddyfile`:
   `chinese.jjpcodes.com` proxies to `127.0.0.1:8765` with LAN-or-tailnet
   access today.
-- `/Users/josh/code/nix/nixos-config/hosts/darwin/mac-mini/openclaw.nix`
+- `/Users/<user>/code/nix/nixos-config/hosts/darwin/example-mac/openclaw.nix`
   previously injected Azure secrets plus
-  `XUEZH_WORKSPACE_DIR=/Users/josh/Library/Application Support/xuezh/cram-local`.
-- `/Users/josh/code/nix/nixos-config/hosts/darwin/mac-mini/xuezh.nix` and
-  `/Users/josh/code/nix/nixos-config/hosts/darwin/scripts/mac-mini-xuezh-server.sh`:
-  stale mutable-checkout xuezh launchd wiring existed; `mac-mini.nix` did not
+  `XUEZH_WORKSPACE_DIR=/Users/<user>/Library/Application Support/xuezh/cram-local`.
+- `/Users/<user>/code/nix/nixos-config/hosts/darwin/example-mac/xuezh.nix` and
+  `/Users/<user>/code/nix/nixos-config/hosts/darwin/scripts/example-mac-xuezh-server.sh`:
+  stale mutable-checkout xuezh launchd wiring existed; `example-mac.nix` did not
   import it.
 
 ## 2) Preserve and Remove
