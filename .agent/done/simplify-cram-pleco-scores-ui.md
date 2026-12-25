@@ -12,12 +12,12 @@ The simpler design is: import full canonical content into `cram_items`, store re
 
 ## Progress
 
-- [x] (2026-05-02T10:57Z) Created a SQLite backup of the current local web app DB at `/Users/josh/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3`.
+- [x] (2026-05-02T10:57Z) Created a SQLite backup of the current local web app DB at `/Users/<user>/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3`.
 - [x] (2026-05-02T11:05Z) Inspected the latest Pleco backup and confirmed it is SQLite with `pleco_flash_cards`, `pleco_flash_categories`, `pleco_flash_categoryassigns`, `pleco_flash_scorefiles`, and `pleco_flash_scores_1`.
 - [x] (2026-05-02T11:05Z) Sampled Pleco score rows and confirmed useful score metadata exists: `score`, `difficulty`, `history`, `correct`, `incorrect`, `reviewed`, `firstreviewedtime`, and `lastreviewedtime`.
 - [x] (2026-05-02T11:05Z) Confirmed the current local app DB is incomplete: it has only 200 `cram_items`.
-- [x] (2026-05-02T12:20Z) Confirmed `/Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt` is the 689-card HelloChinese canonical source in Pleco import format.
-- [x] (2026-05-02T12:20Z) Confirmed `/Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt` is the 461-card Travel Survival canonical source in the same format.
+- [x] (2026-05-02T12:20Z) Confirmed `/Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt` is the 689-card HelloChinese canonical source in Pleco import format.
+- [x] (2026-05-02T12:20Z) Confirmed `/Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt` is the 461-card Travel Survival canonical source in the same format.
 - [x] (2026-05-02T12:25Z) Proved the canonical files line up with the Pleco backup when Pleco card text is used transiently: 1,075 rows match by exact source + word + sentence, and the remaining 75 rows match by source + word because Pleco merged or reused cards.
 - [x] (2026-05-02T12:40Z) Rechecked the stricter constraint that Pleco must supply only score/recency metadata. A metadata-only category-assignment mapping safely seeds 1,122 rows and leaves 28 rows unseeded instead of reading Pleco card text.
 - [x] (2026-05-02T12:40Z) Replaced the overbuilt score-overlay plan with this simpler score-seeding plan.
@@ -94,18 +94,18 @@ Implementation is complete for this slice. The code imports the two canonical Pl
 
 ## Context and Orientation
 
-The repo is `/Users/josh/code/xuezh`. The Go CLI entrypoint is `cmd/xuezh-go/main.go`, and the command switch is `internal/xuezh/cli/cli.go`. Database setup uses `internal/xuezh/db/db.go`, `internal/xuezh/migrations/migrations.go`, and SQL files under `migrations/`. The cram engine work lives in `internal/xuezh/cram/`. The web frontend is in `web/src/main.tsx` and `web/src/styles.css`. The local runner is `scripts/run-cram-local.sh`.
+The repo is `/Users/<user>/code/xuezh`. The Go CLI entrypoint is `cmd/xuezh-go/main.go`, and the command switch is `internal/xuezh/cli/cli.go`. Database setup uses `internal/xuezh/db/db.go`, `internal/xuezh/migrations/migrations.go`, and SQL files under `migrations/`. The cram engine work lives in `internal/xuezh/cram/`. The web frontend is in `web/src/main.tsx` and `web/src/styles.css`. The local runner is `scripts/run-cram-local.sh`.
 
 The canonical content sources are the shared generated source files currently available in this workspace:
 
-    /Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt
-    /Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt
+    /Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt
+    /Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt
 
 `Full Pleco Import.txt` contains HelloChinese cards. `Travel Survival Pleco Import.txt` contains Travel Survival cards. These are not read from the Pleco backup. They are the canonical local content sources used to build `cram_items`. A card row is tab-delimited: Chinese headword, pronunciation, then a Pleco-format payload. The payload uses the private separator U+EAB1 and currently contains English meaning, a blank field, Chinese sentence, English sentence, and sometimes a note.
 
 The latest Pleco backup inspected for this plan is:
 
-    /Users/josh/Downloads/Pleco Flash Backup 260502.pqb
+    /Users/<user>/Downloads/Pleco Flash Backup 260502.pqb
 
 `Canonical card` means one row in `cram_items`, displayed in xuezh. `Score seed` means Pleco review metadata copied into `cram_state` before Josh starts reviewing in xuezh. `Score bucket` means a simple priority label derived from Pleco score facts; it is not a reimplementation of Pleco's scheduler. `Metadata-only Pleco import` means the implementation may read Pleco score rows, category rows, category assignment rows, and card IDs, but must not read or persist Pleco headwords, pronunciations, definitions, sentences, or English meanings.
 
@@ -196,7 +196,7 @@ Seed `cram_state` from the bucket. `strong` cards get `status = review`, `interv
 
 Sixth, add a narrow CLI command:
 
-    xuezh pleco score-import --path "/Users/josh/Downloads/Pleco Flash Backup 260502.pqb" --json
+    xuezh pleco score-import --path "/Users/<user>/Downloads/Pleco Flash Backup 260502.pqb" --json
 
 The JSON result should include `canonical_rows`, `seeded_rows`, `unseeded_rows`, `unseeded_categories`, and `bucket_counts`. It should fail clearly if local `review_events` already contains `event_type = 'cram.grade'`, because this command is a seed step and not a sync step.
 
@@ -224,11 +224,11 @@ Review keeps the Chinese word and sentence fixed before and after reveal. Reserv
 
 ## Concrete Steps
 
-Run all commands from `/Users/josh/code/xuezh`.
+Run all commands from `/Users/<user>/code/xuezh`.
 
 Verify the backup exists:
 
-    ls -lh /Users/josh/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3
+    ls -lh /Users/<user>/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3
 
 Inspect the current worktree before editing:
 
@@ -271,8 +271,8 @@ Update local runner defaults:
 
 It should import:
 
-    /Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt
-    /Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt
+    /Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt
+    /Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt
 
 Run formatting and tests:
 
@@ -290,17 +290,17 @@ Then import the local deck:
 
     XUEZH_WORKSPACE_DIR="$HOME/.local/share/xuezh/cram-local" \
       devenv shell -- go run ./cmd/xuezh-go hellochinese import \
-      --path "/Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt" \
+      --path "/Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Full Pleco Import.txt" \
       --audio none --json
 
     XUEZH_WORKSPACE_DIR="$HOME/.local/share/xuezh/cram-local" \
       devenv shell -- go run ./cmd/xuezh-go travel import \
-      --path "/Users/josh/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt" \
+      --path "/Users/<user>/Library/Mobile Documents/com~apple~CloudDocs/Travel Survival Pleco Import.txt" \
       --audio none --json
 
     XUEZH_WORKSPACE_DIR="$HOME/.local/share/xuezh/cram-local" \
       devenv shell -- go run ./cmd/xuezh-go pleco score-import \
-      --path "/Users/josh/Downloads/Pleco Flash Backup 260502.pqb" --json
+      --path "/Users/<user>/Downloads/Pleco Flash Backup 260502.pqb" --json
 
 Start the app:
 
@@ -345,12 +345,12 @@ Canonical imports must be safe to rerun. Reimporting the same text files should 
 
 The local app DB has already been backed up at:
 
-    /Users/josh/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3
+    /Users/<user>/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3
 
 If the rebuild goes wrong, stop the app, move the bad DB aside, and restore with:
 
     sqlite3 "$HOME/.local/share/xuezh/cram-local/db.sqlite3" \
-      ".restore '/Users/josh/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3'"
+      ".restore '/Users/<user>/.local/share/xuezh/backups/cram-local-20260502T105708Z.sqlite3'"
 
 Do not use `git reset --hard` or destructive Git commands.
 
