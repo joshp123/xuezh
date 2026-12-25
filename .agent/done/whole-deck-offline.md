@@ -29,7 +29,7 @@ The current app already has the right server-side truth: `internal/xuezh/cram` o
 ## Surprises & Discoveries
 
 - Observation: The local cram workspace is small enough for whole-deck offline.
-  Evidence: A prior probe in this thread showed `/Users/josh/.local/share/xuezh/cram-local` is about 87M, with audio artifacts about 85M and roughly 10,000 audio files.
+  Evidence: A prior probe in this thread showed `/Users/<user>/.local/share/xuezh/cram-local` is about 87M, with audio artifacts about 85M and roughly 10,000 audio files.
 
 - Observation: The server already stores enough review event payload to undo and replay scoring changes.
   Evidence: `internal/xuezh/cram/scheduler.go` writes `review_events` with old and new score snapshots; `internal/xuezh/cram/session.go` already grades inside a transaction through `gradeCardTx`.
@@ -67,7 +67,7 @@ Implementation is complete. The app now has a whole-deck offline snapshot, servi
 
 ## Context and Orientation
 
-The repo is `/Users/josh/code/xuezh`. The backend is Go. The main local web server is `internal/xuezh/webserver/webserver.go`. It serves the built Vite app from `web/dist`, exposes `/api/cram/...` JSON endpoints, and serves generated audio files under `/artifacts/...` from the configured workspace.
+The repo is `/Users/<user>/code/xuezh`. The backend is Go. The main local web server is `internal/xuezh/webserver/webserver.go`. It serves the built Vite app from `web/dist`, exposes `/api/cram/...` JSON endpoints, and serves generated audio files under `/artifacts/...` from the configured workspace.
 
 The cram domain code lives in `internal/xuezh/cram`. `types.go` defines cards, practice previews, grade options, and review session state. `query.go` reads the canonical card and score state from SQLite. `session.go` owns review session progression. `scheduler.go` applies Pleco-style `correct|incorrect` scoring and writes `review_events`. `session_store.go` persists active review session queues.
 
@@ -103,7 +103,7 @@ Eighth, review for simplicity. The implementation should have one offline module
 
 ## Concrete Steps
 
-Run from `/Users/josh/code/xuezh`.
+Run from `/Users/<user>/code/xuezh`.
 
 Before editing, verify the tree:
 
