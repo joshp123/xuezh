@@ -8,7 +8,7 @@
 
 ## 1) Decision
 
-Make `mini-server-1` the only durable xuezh state owner and make Mac OpenClaw
+Make `example-server` the only durable xuezh state owner and make Mac OpenClaw
 call it through a typed protobuf API. Keep the xuezh CLI as the LLM-facing tool:
 on the server it runs local use cases; on the Mac it becomes a thin client for
 the learning workflows OpenClaw actually uses.
@@ -24,7 +24,7 @@ of truth.
 
 ## 2) Problem
 
-The live xuezh service is on `mini-server-1`:
+The live xuezh service is on `example-server`:
 
 ```text
 xuezh.service
@@ -35,7 +35,7 @@ https://chinese.jjpcodes.com
 Mac OpenClaw is still configured with Mac-local xuezh state:
 
 ```text
-/Users/josh/Library/Application Support/xuezh/cram-local
+/Users/<user>/Library/Application Support/xuezh/cram-local
 ```
 
 That is split brain. It can read stale learner facts and write new facts to the
@@ -62,7 +62,7 @@ are not part of the remote OpenClaw API.
 
 ## 4) Non-Negotiables
 
-- `mini-server-1` owns durable xuezh state.
+- `example-server` owns durable xuezh state.
 - Mac OpenClaw must not set `XUEZH_WORKSPACE_DIR` or `XUEZH_DB_PATH`.
 - Mac OpenClaw must not hold xuezh Azure Speech secrets.
 - Mac OpenClaw must not run stateful xuezh commands against a local DB.
@@ -311,8 +311,8 @@ Code gates:
 
 Runtime gates:
 
-- `mini-server-1` serves xuezh from `/var/lib/xuezh`.
-- `mini-server-1` has `/etc/xuezh/config.toml` for workspace, audio, and Azure
+- `example-server` serves xuezh from `/var/lib/xuezh`.
+- `example-server` has `/etc/xuezh/config.toml` for workspace, audio, and Azure
   key config; `xuezh.service` does not set `XUEZH_WORKSPACE_DIR`.
 - `https://chinese.jjpcodes.com/api/learner/state` remains healthy.
 - RPC endpoint is reachable from Mac over tailnet.
